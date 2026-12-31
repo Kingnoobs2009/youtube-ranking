@@ -1,3 +1,5 @@
+> **Fork setup** Run **Update data** manually for a seven-day JSON artifact. Set repository variables `ENABLE_SCHEDULE=true` for daily updates and `ENABLE_PAGES=true` for automatic publishing after configuring Pages. This tool ranks channels using metadata. It does not download videos.
+
 # YouTube Ranking
 
 [![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open-ff0033?style=for-the-badge)](https://rsasaki0109.github.io/youtube-ranking/)

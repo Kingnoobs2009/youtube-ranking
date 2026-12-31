@@ -250,7 +250,15 @@ def fetch_channel_videos(
         from yt_dlp import YoutubeDL
 
         ydl_factory = YoutubeDL
-    tab_url = url.rstrip("/") + "/videos"
+    # Channel links may already include a tab, query string or fragment.
+    from urllib.parse import urlsplit, urlunsplit
+
+    parts = urlsplit(url)
+    path = parts.path.rstrip("/")
+    parent, _, tab_name = path.rpartition("/")
+    if parent and tab_name in {"videos", "shorts", "streams", "featured", "about", "playlists"}:
+        path = parent
+    tab_url = urlunsplit((parts.scheme, parts.netloc, path + "/videos", "", ""))
     with ydl_factory(dict(VIDEO_TAB_OPTS, playlistend=per_channel)) as ydl:  # type: ignore[operator]
         tab = ydl.extract_info(tab_url, download=False)
     entries = (tab or {}).get("entries") or []

@@ -366,3 +366,15 @@ def test_format_growth():
     assert format_growth(0) == "+0"
     assert format_growth(12300) == "+12.3K"
     assert format_growth(-500) == "-500"
+
+
+def test_video_tabs_keep_channel_and_drop_tracking():
+    from unittest.mock import MagicMock
+    from youtube_provider import fetch_channel_videos
+
+    fake = MagicMock()
+    extract = fake.return_value.__enter__.return_value.extract_info
+    extract.return_value = {"entries": []}
+    for suffix in ("/videos?view=0", "/shorts/", "?si=example", "/featured#top", ""):
+        fetch_channel_videos("https://www.youtube.com/@example" + suffix, ydl_factory=fake)
+        extract.assert_called_with("https://www.youtube.com/@example/videos", download=False)
