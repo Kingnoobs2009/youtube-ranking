@@ -1,4 +1,4 @@
-> **Fork setup** Run **Update data** manually for a seven-day JSON artifact. Set repository variables `ENABLE_SCHEDULE=true` for daily updates and `ENABLE_PAGES=true` for automatic publishing after configuring Pages. This tool ranks channels using metadata. It does not download videos.
+> **Fork setup** Run **Update data** with `check_only` selected for a live test of one channel without writing to Git or deploying Pages. Clear it to update all configured channels. A run with zero fresh channels fails and leaves the previous snapshot intact. JSON artifacts are kept for seven days. Set repository variables `ENABLE_SCHEDULE=true` for daily updates and `ENABLE_PAGES=true` for automatic publishing after configuring Pages. This tool ranks channels using metadata. It does not download videos.
 
 # YouTube Ranking
 

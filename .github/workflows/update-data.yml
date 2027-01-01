@@ -5,6 +5,11 @@ on:
     # Daily at 09:00 UTC
     - cron: "0 9 * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Test one public channel without committing results or deploying Pages
+        type: boolean
+        default: true
 
 # Prevent overlapping runs; no infinite loop: this workflow never triggers
 # deploy via push from github-actions[bot]? It DOES push to main, which
@@ -23,6 +28,7 @@ jobs:
   update:
     if: github.event_name == 'workflow_dispatch' || vars.ENABLE_SCHEDULE == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,6 +47,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Prepare isolated live check
+        if: inputs.check_only
+        run: |
+          echo 'channels: [{url: "https://www.youtube.com/@YouTube"}]' > config/channels.yml
+          mkdir -p "$RUNNER_TEMP/ranking"
+          mv data "$RUNNER_TEMP/ranking/prior"
+          mkdir data
+
       - name: Fetch channel data (yt-dlp, no API key)
         run: python scripts/fetch_channels.py --interval 2.0
 
@@ -52,6 +66,12 @@ jobs:
 
       - name: Validate data
         run: python scripts/validate_data.py
+
+      - name: Require fresh channel and video data in a live check
+        if: inputs.check_only
+        run: |
+          jq -e '.channels | length == 1 and (.[0] | .channelId and .name and (.stale | not))' data/latest.json
+          jq -e '.videos | length > 0 and (.[0] | .title and .url)' data/videos.json
 
       - name: Run tests
         run: python -m pytest -q
@@ -67,6 +87,7 @@ jobs:
           retention-days: 7
 
       - name: Commit and push if changed
+        if: ${{ !inputs.check_only }}
         id: push
         run: |
           git config user.name "github-actions[bot]"

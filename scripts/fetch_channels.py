@@ -129,7 +129,7 @@ def main() -> int:
             records.append(stale)
             carried += 1
 
-    if not records:
+    if not updated:
         print(f"ERROR: all {len(channels)} channel fetches failed", file=sys.stderr)
         for f in failed:
             print(f"  FAILED {f['url']}: {f['error']}", file=sys.stderr)
